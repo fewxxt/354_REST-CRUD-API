@@ -1,0 +1,60 @@
+@host = http://localhost:3000/v1
+
+### อ่านรายการทั้งหมด (ค่าเริ่มต้น) -> คาดหวัง 200
+GET {{host}}/equipments
+
+### แบ่งหน้า -> คาดหวัง 200
+GET {{host}}/equipments?page=2&limit=3
+
+### กรอง type และ status พร้อมกัน -> คาดหวัง 200
+GET {{host}}/equipments?type=laptop&status=available
+
+### ค้นหาจากชื่อ (ไม่แยกตัวพิมพ์เล็กใหญ่) -> คาดหวัง 200
+GET {{host}}/equipments/search?q=macbook
+
+### อ่านรายตัว -> คาดหวัง 200
+GET {{host}}/equipments/1
+
+### สร้างรายการใหม่ -> คาดหวัง 201
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Canon EOS R50",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 900,
+  "year": 2567
+}
+
+### แก้ไขบางส่วน -> คาดหวัง 200
+PATCH {{host}}/equipments/2
+Content-Type: application/json
+
+{
+  "status": "available"
+}
+
+### ลบรายการ -> คาดหวัง 204
+DELETE {{host}}/equipments/11
+
+### [ผิด 1] type ไม่อยู่ในรายการ -> คาดหวัง 400
+GET {{host}}/equipments?type=drone
+
+### [ผิด 2] status ไม่อยู่ในรายการ -> คาดหวัง 400
+GET {{host}}/equipments?status=missing
+
+### [ผิด 3] ข้อมูลสร้างนอกขอบเขต (pricePerDay / year) -> คาดหวัง 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Invalid Item",
+  "type": "laptop",
+  "status": "available",
+  "pricePerDay": 7000,
+  "year": 2540
+}
+
+### [ผิด 4] ไม่พบรายการ -> คาดหวัง 404
+GET {{host}}/equipments/999
