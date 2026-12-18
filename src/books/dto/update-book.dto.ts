@@ -4,4 +4,5 @@ export class UpdateBookDto {
     category?: string;
     price?: number;
     year?: number;
+    // ? = ไม่จำเป็นต้องมีค่า (optional)
 }
